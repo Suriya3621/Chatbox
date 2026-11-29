@@ -1,9 +1,12 @@
-# Netlify config for the Chatbox client (Vite + React SPA).
-# In Netlify: set "Base directory" to `client` (this file lives there).
-# Required env var in Netlify UI: VITE_SERVER_URL = https://<your-backend-host>
+# Chatbox client: React 19 + Vite 8 single-page app, built with npm.
+# The deployable frontend lives in Chatbox/client; Chatbox/server is a separate
+# Express + Socket.io backend that is not deployed by this site.
 
 [build]
-  command = "npm ci && npm run build"
+  base = "Chatbox/client"
+  # The client reads its backend address from VITE_SERVER_URL. This site has the
+  # value stored as VITE_BACKEND_URL, so pass it through when VITE_SERVER_URL isn't set.
+  command = "npm ci --no-audit --no-fund && VITE_SERVER_URL=\"${VITE_SERVER_URL:-$VITE_BACKEND_URL}\" npm run build"
   publish = "dist"
 
 [build.environment]
@@ -24,13 +27,11 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
 
-# Hashed build assets: cache forever
 [[headers]]
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# Never cache the HTML shell
 [[headers]]
   for = "/index.html"
   [headers.values]
